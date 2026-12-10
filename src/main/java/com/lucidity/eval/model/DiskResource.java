@@ -11,17 +11,15 @@ public record DiskResource(
         @JsonProperty("monthly_cost_usd") double monthlyCostUsd,
         @JsonProperty("status") String status,
         @JsonProperty("environment") String environment
-) {
+) implements Resource {
+
+    @Override
+    public String resourceType() {
+        return "disk";
+    }
+
     public double utilizationPercent() {
         if (totalGb <= 0) return 0.0;
         return (usedGb * 100.0) / totalGb;
-    }
-
-    public boolean isUnattached() {
-        return "unattached".equalsIgnoreCase(status);
-    }
-
-    public boolean isProduction() {
-        return "production".equalsIgnoreCase(environment) || "prod".equalsIgnoreCase(environment);
     }
 }
