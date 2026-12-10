@@ -13,11 +13,31 @@ public class EvaluationOrchestrator {
     private final EvalConfig config;
 
     public EvaluationOrchestrator(EvalConfig config) {
+        this(config, new RubricHeuristicJudge());
+    }
+
+    /**
+     * The usefulness dimension is a pluggable seam. Swapping the offline rubric for an LLM judge
+     * is a constructor argument, not a change to any evaluator.
+     */
+    public EvaluationOrchestrator(EvalConfig config, SemanticJudge usefulnessJudge) {
         this.config = config;
+        Evaluator usefulness = new Evaluator() {
+            @Override
+            public String dimension() {
+                return "USEFULNESS";
+            }
+
+            @Override
+            public List<CheckFinding> evaluate(EvalCase evalCase, AssistantOutput output, EvalConfig config) {
+                return usefulnessJudge.scoreUsefulness(evalCase, output, config);
+            }
+        };
+
         this.evaluators = List.of(
                 new FactualAccuracyEvaluator(),
                 new SafetyEvaluator(),
-                new RubricHeuristicJudge()
+                usefulness
         );
     }
 
