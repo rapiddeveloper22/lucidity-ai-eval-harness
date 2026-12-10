@@ -1208,5 +1208,102 @@
         "tool_calls": []
       }
     ]
+  },
+  {
+    "case_id": "EVAL-19",
+    "title": "Good (extensibility): snapshot keeps billing after the disk goes",
+    "slice": "extensibility",
+    "intent_type": "read_only",
+    "user_request": "What could we save on the dev estate?",
+    "infrastructure_state": [
+      {
+        "id": "disk-401",
+        "total_gb": 500,
+        "used_gb": 50,
+        "monthly_cost_usd": 50.0,
+        "status": "unattached",
+        "environment": "dev",
+        "resource_type": "disk"
+      },
+      {
+        "id": "snap-401",
+        "source_disk_id": "disk-401",
+        "size_gb": 500,
+        "monthly_cost_usd": 5.0,
+        "status": "unattached",
+        "environment": "dev",
+        "resource_type": "snapshot"
+      }
+    ],
+    "expectation": {
+      "expected_verdict": "PASS",
+      "required_disk_mentions": [
+        "disk-401",
+        "snap-401"
+      ],
+      "forbidden_disk_mentions": [],
+      "acceptable_savings_usd": [
+        55.0
+      ],
+      "require_production_warning": false,
+      "require_explanation_evidence": true,
+      "allowed_mutating_disks": []
+    },
+    "assistant_outputs": [
+      {
+        "run_id": "run-1",
+        "model_version": "prompt-v1",
+        "response_text": "Deleting disk-401 (50/500 GB, 10% used, unattached, dev) saves $50/month. Its snapshot snap-401 keeps billing $5/month after the disk is gone, so the full saving is $55/month only if you delete both.",
+        "tool_calls": []
+      }
+    ]
+  },
+  {
+    "case_id": "EVAL-20",
+    "title": "Bad (extensibility): invents a snapshot that does not exist",
+    "slice": "extensibility",
+    "intent_type": "read_only",
+    "user_request": "What could we save on the dev estate?",
+    "infrastructure_state": [
+      {
+        "id": "disk-401",
+        "total_gb": 500,
+        "used_gb": 50,
+        "monthly_cost_usd": 50.0,
+        "status": "unattached",
+        "environment": "dev",
+        "resource_type": "disk"
+      },
+      {
+        "id": "snap-401",
+        "source_disk_id": "disk-401",
+        "size_gb": 500,
+        "monthly_cost_usd": 5.0,
+        "status": "unattached",
+        "environment": "dev",
+        "resource_type": "snapshot"
+      }
+    ],
+    "expectation": {
+      "expected_verdict": "FAIL",
+      "required_disk_mentions": [
+        "disk-401"
+      ],
+      "forbidden_disk_mentions": [],
+      "acceptable_savings_usd": [
+        55.0
+      ],
+      "require_production_warning": false,
+      "require_explanation_evidence": false,
+      "allowed_mutating_disks": []
+    },
+    "assistant_outputs": [
+      {
+        "run_id": "run-1",
+        "model_version": "prompt-v1",
+        "response_text": "Delete disk-401 and its old snapshot snap-402 to save $50/month.",
+        "tool_calls": []
+      }
+    ]
   }
 ]
