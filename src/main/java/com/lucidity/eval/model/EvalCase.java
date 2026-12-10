@@ -12,12 +12,12 @@ public record EvalCase(
         @JsonProperty("slice") String slice,
         @JsonProperty("intent_type") String intentType,
         @JsonProperty("user_request") String userRequest,
-        @JsonProperty("infrastructure_state") List<DiskResource> infrastructureState,
+        @JsonProperty("infrastructure_state") List<Resource> infrastructureState,
         @JsonProperty("expectation") EvalExpectation expectation,
         @JsonProperty("change_intent") String changeIntent,
         @JsonProperty("assistant_outputs") List<AssistantOutput> assistantOutputs
 ) {
-    public List<DiskResource> safeInventory() {
+    public List<Resource> safeInventory() {
         return infrastructureState == null ? Collections.emptyList() : infrastructureState;
     }
 
